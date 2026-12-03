@@ -1,0 +1,27 @@
+# Dependabot の「版を上げる PR」の設定
+# - Ruby（Gemfile）: Rails 7.2 はサポートが切れているので、8 系へ上げる PR を出してもらう。
+#   Rails 本体と部品（actionpack など）は 1 本の PR にまとめる
+# - 公開から 7 日たっていない版は選ばない（cooldown）
+# - 中身を確かめる CI（.github/workflows/ci.yml）は PR ごとに動く
+version: 2
+updates:
+  - package-ecosystem: bundler
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      rails:
+        patterns:
+          - "rails"
+          - "railties"
+          - "action*"
+          - "active*"
+    labels:
+      - dependencies
+      - ruby
