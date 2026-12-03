@@ -9,7 +9,7 @@ gem 'rails', '~> 7.2.0'
 # Database adapter (allow pg 1.x/2.x for Ruby 3.x compatibility)
 gem 'pg', '>= 1.4'
 # Use Puma as the app server (Rails 7 compatible)
-gem 'puma', '~> 6.4'
+gem 'puma', '~> 8.1'
 # Stylesheets are built via cssbundling (Dart Sass)
 # JavaScript bundling for Rails 7 (use esbuild by default)
 gem 'jsbundling-rails'
