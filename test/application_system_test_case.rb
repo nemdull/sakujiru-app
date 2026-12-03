@@ -1,5 +1,23 @@
 require "test_helper"
 
+# Chrome 158 から、Capybara 3.40 がテストのたびに送る「全サイトの保存データを消す」命令
+# （Storage.clearDataForOrigin の origin: "*"）が「正しい URL ではない」と断られ、
+# ブラウザーを使うテストが全部エラーになる（2026-11-30 の CI。アプリの不具合ではない）。
+# gem を新しくすれば直るが、作業環境から RubyGems に届かないので、それまでのあいだ
+# 「テスト用サーバーの origin を指定して消す」に置き換える。Cookie はこれまでどおり全部消す。
+module ChromeStorageClearForChrome158
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+    origin = Capybara.current_session.server&.base_url
+    super(cmd, **params, origin: origin) if origin
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageClearForChrome158)
+
 # 画面が書き換わるのを待つ時間。CI の遅いマシンでも落ちないよう、少し長めにする
 Capybara.default_max_wait_time = 8
 
