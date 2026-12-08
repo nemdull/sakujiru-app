@@ -58,6 +58,11 @@ jobs:
       - name: db/schema.rb からデータベースを作り直す
         run: bin/rails db:schema:load
 
+      # 本番は起動のときにアプリのファイルを全部読み込む。テストは使うぶんしか読み込まないので、
+      # 全部を読み込めるかをここで確かめる（Rails を上げたときの読み込みエラーを先に見つける）
+      - name: アプリのファイルを全部読み込めるか
+        run: bin/rails zeitwerk:check
+
       - name: Rails のテスト
         run: bin/rails test
 

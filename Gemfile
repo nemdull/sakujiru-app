@@ -4,12 +4,12 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby '3.4.5'
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 7.2.0'
+gem 'rails', '~> 8.1.4'
 # Use postgresql as the database for Active Record
 # Database adapter (allow pg 1.x/2.x for Ruby 3.x compatibility)
 gem 'pg', '>= 1.4'
 # Use Puma as the app server (Rails 7 compatible)
-gem 'puma', '~> 6.4'
+gem 'puma', '~> 8.1'
 # Stylesheets are built via cssbundling (Dart Sass)
 # JavaScript bundling for Rails 7 (use esbuild by default)
 gem 'jsbundling-rails'
