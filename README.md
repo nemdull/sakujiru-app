@@ -42,7 +42,7 @@ Tinder ライクなスワイプ UI、いいね一覧、ActionCable を用いた�
 
 | レイヤー | 技術 / バージョン |
 |----------|-------------------|
-| 言語 / FW | Ruby 3.4.5, Rails 7.2.2.2 |
+| 言語 / FW | Ruby 3.4.5, Rails 8.1.4.1 |
 | パッケージ管理 | Bundler 2.5.18, Yarn 1.22.x |
 | データベース | PostgreSQL 13+ |
 | ビルドツール | esbuild, Sass |
@@ -59,7 +59,7 @@ Tinder ライクなスワイプ UI、いいね一覧、ActionCable を用いた�
 
 | パス | 概要 |
 |------|------|
-| `app/` | Rails 7 の MVC コード。コントローラ・モデル・ビュー・フロントエンド資産を格納。 |
+| `app/` | Rails の MVC コード。コントローラ・モデル・ビュー・フロントエンド資産を格納。 |
 | `asset/` | シード用のサンプル画像 (`img/`) とビルド済み CSS (`css/`)・SourceMap。 |
 | `bin/` | `bin/rails` など Rails が自動生成するコマンドラッパー。 |
 | `config/` | ルーティング、環境設定、Capistrano のデプロイ設定。 |
