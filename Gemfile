@@ -34,9 +34,10 @@ gem 'bootsnap', '>= 1.18.0', require: false
 gem 'devise'
 
 # carrierwave
-gem 'carrierwave', '~> 2.0'
+# 3.1.5 で、画像アップロードの脆弱性 10 件が直っている
+gem 'carrierwave', '~> 3.1', '>= 3.1.5'
 
-# mini_magick
+# mini_magick（carrierwave が使う image_processing 2 系は、これを自分では入れない）
 gem "mini_magick"
 
 # initial_avatar(initial_avatar)
@@ -87,8 +88,6 @@ group :test do
   # Adds support for Capybara system testing and selenium driver
   gem 'capybara', '>= 2.15'
   gem 'selenium-webdriver'
-  # Easy installation and use of web drivers to run system tests with browsers
-  gem 'webdrivers'
 end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
