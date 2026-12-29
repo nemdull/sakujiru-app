@@ -453,13 +453,11 @@ Render では Dockerfile をそのまま使用して Rails + PostgreSQL をホ�
    - Render の「New +」→「PostgreSQL」で DB を作成。
    - Web Service の環境変数に `DATABASE_URL` が自動で連携されます。`config/database.yml` は `DATABASE_URL` を優先するため追加設定は不要です。
 
-4. **初回デプロイ後の初期化**
-   - Render の Web Service 画面で「Shell」を開き、以下を実行します。
-     ```bash
-     bundle exec rails db:setup
-     bundle exec rails db:seed
-     ```
-   - 既存 DB がある場合は `db:migrate` のみ実行してください。
+4. **データベースの準備**
+   - 起動のたびに `entrypoint.sh` が `db:migrate` を流すので、手での作業は不要です（無料プランには Shell がありません）。
+   - データベースにつながらないときも起動は続き、トップだけが開きます。ログインや投稿の画面はエラーになるので、「Logs」の `[entrypoint]` の行を確かめてください。
+   - `db/seeds.rb` は、今あるデータを全部消してから見本を入れます。本番では流さないでください。
+   - Render の無料の PostgreSQL は、作成から 30 日で期限切れになります（[Render のドキュメント](https://render.com/docs/free)）。
 
 5. **アセットプリコンパイル**
    - 現行の Dockerfile には `yarn build` が含まれているため追加作業は不要です。
@@ -467,7 +465,7 @@ Render では Dockerfile をそのまま使用して Rails + PostgreSQL をホ�
 
 6. **ログ / 再デプロイ**
    - Render ダッシュボードの「Logs」で Puma のログを確認できます。
-   - GitHub に push すると自動で再デプロイが走ります。手動で再デプロイする場合は「Manual Deploy」を選択してください。
+   - GitHub と連携していれば、push すると自動で再デプロイが走ります。連携していないときは「Manual Deploy」→「Deploy latest commit」を選択してください。
 
 > 💡 `docker-compose.yml` に記載したボリューム (`./tmp/db` など) は Render では利用されません。永続化は Render の管理する PostgreSQL を使う構成に切り替えてください。
 

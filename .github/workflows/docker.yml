@@ -1,0 +1,96 @@
+name: 本番の形で起動
+
+# Render は、この Dockerfile を使って本番を組み立てる。
+# 同じ形で組み立てて、空のデータベースからログイン画面が開くところまでを確かめる。
+# 組み立てに時間がかかるので、関係のあるファイルが変わったときだけ動かす
+
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - entrypoint.sh
+      - Gemfile
+      - Gemfile.lock
+      - package.json
+      - yarn.lock
+      - config/**
+      - db/**
+      - app/uploaders/**
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  boot:
+    name: Docker で組み立てて、ログイン画面を開く
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: 組み立てる
+        run: docker build -t sakujiru .
+
+      # 本番の鍵（RAILS_MASTER_KEY）は CI に置かない。この確認だけで使う、使い捨ての鍵を作る
+      - name: 使い捨ての鍵を作る
+        run: |
+          mkdir -p "$RUNNER_TEMP/cred"
+          docker run --rm -e EDITOR=true -e DISABLE_SPRING=1 -v "$RUNNER_TEMP/cred:/out" sakujiru bash -c '
+            rm config/credentials.yml.enc
+            bin/rails credentials:edit > /dev/null
+            cp config/credentials.yml.enc config/master.key /out/ && chmod a+r /out/*'
+
+      - name: 空のデータベースにつないで起動する
+        run: |
+          docker network create app
+          docker run -d --name db --network app -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=sakujiru postgres:16
+          for i in $(seq 30); do docker exec db pg_isready -U postgres -d sakujiru && break; sleep 1; done
+          docker run -d --name web --network app -p 3000:3000 \
+            -e RAILS_ENV=production -e RAILS_LOG_TO_STDOUT=1 \
+            -e RAILS_MASTER_KEY="$(cat "$RUNNER_TEMP/cred/master.key")" \
+            -e DATABASE_URL=postgres://postgres:postgres@db:5432/sakujiru \
+            -v "$RUNNER_TEMP/cred/credentials.yml.enc:/sakujiru/config/credentials.yml.enc:ro" \
+            sakujiru
+
+      - name: トップ・ログイン・新規登録が開く
+        run: |
+          curl -sS -o /dev/null --retry 30 --retry-delay 3 --retry-all-errors http://localhost:3000/
+          for path in / /users/sign_in /users/sign_up; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "http://localhost:3000$path")
+            echo "$path $code"
+            test "$code" = 200
+          done
+
+      # Rails のテストでは画像の加工を止めているので、ここで本物の ImageMagick を通す
+      - name: 画像をアップロードして、縮小版ができる
+        run: |
+          docker exec web bundle exec rails runner '
+            path = Dir.glob(Rails.root.join("asset/img/avater/**/*.{png,jpg,jpeg}")).first or abort("画像が無い")
+            user = User.create!(name: "ci", email: "ci@example.com", password: SecureRandom.hex(12), profile_image: File.open(path))
+            thumb = MiniMagick::Image.open(user.reload.profile_image.thumb.path)
+            abort("縮小版の大きさが違う: #{thumb.dimensions}") unless thumb.dimensions == [400, 400]
+            post = user.posts.create!(art_text: "ci", arts_attributes: [{ image: File.open(path) }])
+            medium = MiniMagick::Image.open(post.arts.first.reload.image.medium.path)
+            abort("作品の大きさが違う: #{medium.dimensions}") unless medium.dimensions == [1080, 1080]
+            puts "OK"'
+
+      - name: データベースが止まっていても、トップは開く
+        run: |
+          docker stop db
+          docker restart web
+          curl -sS -o /dev/null --retry 40 --retry-delay 3 --retry-all-errors http://localhost:3000/
+          top=$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:3000/)
+          login=$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:3000/users/sign_in)
+          echo "トップ $top / ログイン $login"
+          test "$top" = 200
+
+      - name: ログ（失敗したとき）
+        if: failure()
+        run: docker logs web --tail 200
