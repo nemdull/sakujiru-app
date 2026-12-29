@@ -71,7 +71,7 @@ jobs:
       # Rails のテストでは画像の加工を止めているので、ここで本物の ImageMagick を通す
       - name: 画像をアップロードして、縮小版ができる
         run: |
-          docker exec web bundle exec rails runner '
+          docker exec -e DISABLE_SPRING=1 web bundle exec rails runner '
             path = Dir.glob(Rails.root.join("asset/img/avater/**/*.{png,jpg,jpeg}")).first or abort("画像が無い")
             user = User.create!(name: "ci", email: "ci@example.com", password: SecureRandom.hex(12), profile_image: File.open(path))
             thumb = MiniMagick::Image.open(user.reload.profile_image.thumb.path)
