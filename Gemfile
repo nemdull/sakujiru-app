@@ -34,9 +34,10 @@ gem 'bootsnap', '>= 1.18.0', require: false
 gem 'devise'
 
 # carrierwave
-gem 'carrierwave', '~> 2.0'
+# 3.1.5 で、画像アップロードの脆弱性 10 件が直っている
+gem 'carrierwave', '~> 3.1', '>= 3.1.5'
 
-# mini_magick
+# mini_magick（carrierwave が使う image_processing 2 系は、これを自分では入れない）
 gem "mini_magick"
 
 # initial_avatar(initial_avatar)
@@ -65,7 +66,7 @@ end
 group :development do
   # Access an interactive console on exception pages or by calling 'console' anywhere in the code.
   gem 'web-console', '>= 3.3.0'
-  gem 'listen', '~> 3.2'
+  gem 'listen', '~> 3.10'
   # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
   gem 'spring'
   gem 'spring-watcher-listen', '~> 2.0.0'
@@ -74,7 +75,7 @@ group :development do
   # pry-rails
   gem 'pry-rails'
   #capistrano
-  gem "capistrano", "~> 3.10", require: false
+  gem "capistrano", "~> 3.20", require: false
   gem "capistrano-rails", "~> 1.6", require: false
   gem 'capistrano-rbenv', '~> 2.2'
   gem 'capistrano-rbenv-vars', '~> 0.1'
@@ -87,8 +88,6 @@ group :test do
   # Adds support for Capybara system testing and selenium driver
   gem 'capybara', '>= 2.15'
   gem 'selenium-webdriver'
-  # Easy installation and use of web drivers to run system tests with browsers
-  gem 'webdrivers'
 end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
