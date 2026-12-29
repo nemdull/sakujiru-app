@@ -42,7 +42,7 @@ Tinder ライクなスワイプ UI、いいね一覧、ActionCable を用いた�
 
 | レイヤー | 技術 / バージョン |
 |----------|-------------------|
-| 言語 / FW | Ruby 3.4.5, Rails 8.1.4.1 |
+| 言語 / FW | Ruby 3.4.13, Rails 8.1.4.1 |
 | パッケージ管理 | Bundler 2.5.18, Yarn 1.22.x |
 | データベース | PostgreSQL 13+ |
 | ビルドツール | esbuild, Sass |
@@ -170,7 +170,7 @@ Tinder ライクなスワイプ UI、いいね一覧、ActionCable を用いた�
 
 ### デプロイ / 開発環境
 
-- `Dockerfile`: Ruby 3.4.5 ベースで Yarn を導入し、Bundle / Yarn install を済ませるビルド。
+- `Dockerfile`: Ruby 3.4.13 ベースで Yarn を導入し、Bundle / Yarn install を済ませるビルド。
 - `docker-compose.yml`: Rails + PostgreSQL のローカル開発向け構成。
 - `entrypoint.sh`: Docker 起動時に残留 PID を削除してからコマンド実行。
 - `Capfile`: Capistrano プラグイン（rbenv, bundler, rails, puma, nginx）読み込み。
@@ -183,7 +183,7 @@ Tinder ライクなスワイプ UI、いいね一覧、ActionCable を用いた�
 - `bin/`: `bin/rails`, `bin/setup`, `bin/yarn` などのスクリプト群。
 - `lib/assets`, `lib/tasks`: 追加アセットや Rake タスクの置き場（現在は空）。
 - `.env.example`: DB や API キー設定のテンプレート。
-- `.ruby-version`: プロジェクト推奨 Ruby バージョン (`3.4.5`)。
+- `.ruby-version`: プロジェクト推奨 Ruby バージョン (`3.4.13`)。
 - `.bundle/`: Bundler の設定キャッシュ。
 - `erd.pdf`: アプリケーション全体の ER 図。
 
@@ -208,8 +208,8 @@ Tinder ライクなスワイプ UI、いいね一覧、ActionCable を用いた�
 
 1. **Ruby / Bundler の準備**
    ```bash
-   rbenv install 3.4.5            # 未インストールの場合
-   rbenv local 3.4.5
+   rbenv install 3.4.13            # 未インストールの場合
+   rbenv local 3.4.13
    gem install bundler -v 2.5.18
    bundle config set path 'vendor/bundle'
    bundle _2.5.18_ install
@@ -262,7 +262,7 @@ Docker 上で Rails / PostgreSQL をまとめて起動する場合の手順で�
    ```bash
    docker compose build
    ```
-   - 以前 Ruby 2.7 系のイメージを利用していた場合は `docker compose build --no-cache web` を実行して最新の Ruby 3.4.5 / Bundler 2.5.18 を反映させてください。
+   - 以前 Ruby 2.7 系のイメージを利用していた場合は `docker compose build --no-cache web` を実行して最新の Ruby 3.4.13 / Bundler 2.5.18 を反映させてください。
 
 2. **コンテナの起動**
    ```bash
