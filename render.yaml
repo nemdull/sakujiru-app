@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: sakujiru-web
+    runtime: docker
+    plan: free
+    region: oregon
+    repo: https://github.com/nemdull/sakujiru-app
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sakujiru-db
+          property: connectionString
+databases:
+  - name: sakujiru-db
+    plan: free
+    region: oregon
+    databaseName: sakujiru_db_wb1o
+    user: sakujiru_db_wb1o_user
+    postgresMajorVersion: "16"
+    ipAllowList: []
